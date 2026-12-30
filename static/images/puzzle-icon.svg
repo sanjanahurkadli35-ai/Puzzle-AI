@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <rect x="11" y="11" width="12" height="12" rx="3" fill="#FFFFFF"/>
+  <rect x="26" y="11" width="12" height="12" rx="3" fill="#E0E7FF"/>
+  <rect x="41" y="11" width="12" height="12" rx="3" fill="#FFFFFF"/>
+  <rect x="11" y="26" width="12" height="12" rx="3" fill="#E0E7FF"/>
+  <rect x="26" y="26" width="12" height="12" rx="3" fill="#FFFFFF"/>
+  <rect x="41" y="26" width="12" height="12" rx="3" fill="#C7D2FE"/>
+  <rect x="11" y="41" width="12" height="12" rx="3" fill="#FFFFFF"/>
+  <rect x="26" y="41" width="12" height="12" rx="3" fill="#C7D2FE"/>
+  <rect x="41" y="41" width="12" height="12" rx="3" fill="rgba(255,255,255,0.22)" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="3 2"/>
+</svg>

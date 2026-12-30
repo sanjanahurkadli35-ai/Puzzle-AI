@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8-Puzzle Solver – AI Search Algorithm</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/puzzle-icon.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Simple Header -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#solver" class="brand">
+        <img src="{{ url_for('static', filename='images/puzzle-icon.svg') }}" alt="8-Puzzle logo" class="brand-icon" />
+        <span>8-Puzzle Solver</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#solver" class="nav-link">Solver</a>
+        <a href="#output" class="nav-link">Output</a>
+        <a href="#concepts" class="nav-link">AI Concepts</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Simple Title Banner -->
+    <section class="hero" id="solver">
+      <div class="container hero-inner">
+        <span class="badge">AI Mini Project &bull; 3×3 Matrix</span>
+        <h1>8-Puzzle Solver</h1>
+        <p>Rearrange numbered tiles into the correct order by moving the blank space using <strong>State-Space Search</strong>, <strong>BFS</strong>, and <strong>Heuristic Search</strong>.</p>
+      </div>
+    </section>
+
+    <!-- Puzzle Setup & Valid Blank Movements -->
+    <section class="section">
+      <div class="container">
+        <div class="boards-row">
+          <!-- Initial Puzzle Card (Playable + Editable) -->
+          <div class="card board-card">
+            <div class="card-top">
+              <div>
+                <h2>Initial Puzzle</h2>
+                <p class="muted" id="initialHint">Click an adjacent tile or arrow to move the blank (0).</p>
+              </div>
+              <div class="mode-switch" role="group" aria-label="Board mode">
+                <button type="button" class="mode-btn active" id="modeMoveBtn">Move Blank</button>
+                <button type="button" class="mode-btn" id="modeEditBtn">Edit</button>
+              </div>
+            </div>
+
+            <!-- Interactive 3x3 Board -->
+            <div class="puzzle-grid" id="initialBoard" aria-label="Initial 3 by 3 puzzle"></div>
+
+            <!-- Valid Blank-Tile Movement Controls -->
+            <div class="move-pad" id="movePad" aria-label="Valid blank tile movements">
+              <button type="button" class="dir-btn" data-dir="Up" id="moveUpBtn">↑ Up</button>
+              <button type="button" class="dir-btn" data-dir="Left" id="moveLeftBtn">← Left</button>
+              <button type="button" class="dir-btn" data-dir="Down" id="moveDownBtn">↓ Down</button>
+              <button type="button" class="dir-btn" data-dir="Right" id="moveRightBtn">→ Right</button>
+            </div>
+
+            <!-- 3x3 Matrix Representation -->
+            <div class="matrix-box">
+              <span class="matrix-label">3×3 Matrix:</span>
+              <code id="initialMatrixText">[[1, 3, 0], [4, 2, 6], [7, 5, 8]]</code>
+            </div>
+          </div>
+
+          <!-- Arrow -->
+          <div class="arrow-col" aria-hidden="true">
+            <span class="arrow-circle">→</span>
+          </div>
+
+          <!-- Goal Puzzle Card -->
+          <div class="card board-card">
+            <div class="card-top">
+              <div>
+                <h2>Goal Puzzle</h2>
+                <p class="muted">Target order to reach (0 = blank space).</p>
+              </div>
+              <span class="pill pill-goal">Goal State</span>
+            </div>
+
+            <div class="puzzle-grid puzzle-grid-goal" id="goalBoard" aria-label="Goal 3 by 3 puzzle"></div>
+
+            <div class="goal-note">
+              <span>Standard goal configuration:</span> tiles 1–8 in order with the blank tile at bottom-right.
+            </div>
+
+            <div class="matrix-box">
+              <span class="matrix-label">3×3 Matrix:</span>
+              <code id="goalMatrixText">[[1, 2, 3], [4, 5, 6], [7, 8, 0]]</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simple Controls Bar -->
+        <div class="card action-bar">
+          <div class="algo-group" role="group" aria-label="Search algorithm">
+            <span class="action-label">Algorithm:</span>
+            <button type="button" class="algo-btn active" data-algo="bfs" id="algoBfsBtn">BFS (Shortest Path)</button>
+            <button type="button" class="algo-btn" data-algo="heuristic" id="algoHeuristicBtn">Heuristic Search (A*)</button>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="solveBtn">Solve Puzzle</button>
+            <button type="button" class="btn btn-secondary" id="shuffleBtn">Shuffle</button>
+            <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+          </div>
+        </div>
+
+        <!-- Friendly Status Message -->
+        <div class="status-bar status-info" id="statusBar" role="status" aria-live="polite">
+          Try moving the blank tile yourself, or click <strong>Solve Puzzle</strong> to find the solution using BFS.
+        </div>
+      </div>
+    </section>
+
+    <!-- Expected Output Section: Initial -> Intermediate -> Final Solved -->
+    <section class="section section-alt" id="output">
+      <div class="container">
+        <div class="section-head">
+          <h2>Solution Output</h2>
+          <p class="muted">Initial puzzle, intermediate states, and final solved puzzle.</p>
+        </div>
+
+        <!-- Summary Strip -->
+        <div class="summary-row" id="summaryRow">
+          <div class="summary-item">
+            <span class="summary-label">Algorithm</span>
+            <strong id="outAlgo">Breadth-First Search (BFS)</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Moves</span>
+            <strong id="outMoves">—</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">States Explored</span>
+            <strong id="outExplored">—</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Heuristic h(n) Start</span>
+            <strong id="outHeuristic">—</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Time</span>
+            <strong id="outTime">—</strong>
+          </div>
+        </div>
+
+        <!-- Initial -> Intermediate -> Final Output Display -->
+        <div class="card output-card" id="outputCard">
+          <div class="empty-output" id="emptyOutput">
+            <p class="empty-title">No solution generated yet</p>
+            <p class="muted">Click <strong>Solve Puzzle</strong> above to display the Initial Puzzle, Intermediate States, and Final Solved Puzzle.</p>
+          </div>
+
+          <div class="output-sections" id="outputSections" hidden>
+            <!-- 1. Initial Puzzle -->
+            <div class="output-group">
+              <div class="group-tag tag-initial">Initial Puzzle</div>
+              <div class="state-cards" id="initialOutput"></div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">→</div>
+
+            <!-- 2. Intermediate States -->
+            <div class="output-group output-group-grow">
+              <div class="group-tag tag-mid" id="intermediateLabel">Intermediate States</div>
+              <div class="state-cards" id="intermediateOutput"></div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">→</div>
+
+            <!-- 3. Final Solved Puzzle -->
+            <div class="output-group">
+              <div class="group-tag tag-goal">Final Solved Puzzle</div>
+              <div class="state-cards" id="finalOutput"></div>
+            </div>
+          </div>
+
+          <!-- Simple Playback Bar -->
+          <div class="playback-bar" id="playbackBar" hidden>
+            <span class="playback-info" id="playbackInfo">Viewing Step 0</span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-sm btn-secondary" id="prevStepBtn" disabled>← Previous</button>
+              <button type="button" class="btn btn-sm btn-accent" id="playBtn">Play</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="nextStepBtn">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main AI Concepts (Strictly the 3 required concepts) -->
+    <section class="section" id="concepts">
+      <div class="container">
+        <div class="section-head">
+          <h2>AI Concepts Used</h2>
+          <p class="muted">Core Artificial Intelligence concepts demonstrated in this solver.</p>
+        </div>
+
+        <div class="concepts-row">
+          <article class="card concept-card">
+            <span class="concept-num">1</span>
+            <h3>State-Space Search</h3>
+            <p>Each puzzle arrangement is a <strong>3×3 matrix state</strong>. Moving the blank tile (<code>0</code>) up, down, left, or right generates valid neighbouring states toward the goal.</p>
+          </article>
+
+          <article class="card concept-card">
+            <span class="concept-num">2</span>
+            <h3>Breadth-First Search (BFS)</h3>
+            <p>Uses a <strong>queue</strong> (<code>deque</code>) and a <strong>visited set</strong> to explore states level by level. It always finds the shortest solution path in number of moves.</p>
+          </article>
+
+          <article class="card concept-card">
+            <span class="concept-num">3</span>
+            <h3>Heuristic Search</h3>
+            <p>Uses <strong>Manhattan distance</strong> <code>h(n)</code>—the total grid steps each tile is from its goal cell—with A* (<code>f(n) = g(n) + h(n)</code>) to explore fewer states.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>8-Puzzle Solver</strong> &ndash; College AI Mini Project</span>
+      <span class="muted">State-Space Search &bull; BFS &bull; Heuristic Search</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
